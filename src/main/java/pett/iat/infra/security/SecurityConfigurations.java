@@ -36,6 +36,7 @@ public class SecurityConfigurations {
                     req.requestMatchers("/login/**", "/v3/api-docs/**",
                             "/swagger-ui.html",
                             "/swagger-ui/**").permitAll();
+                    req.requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll();
                     req.anyRequest().authenticated();
                 })
                 .addFilterBefore(securityFilter,
