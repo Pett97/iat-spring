@@ -19,20 +19,19 @@ import pett.iat.domain.calibre.dtos.CalibreUpdateDto;
 @EqualsAndHashCode(of = "id")
 public class Calibre {
 
-   @Id
-   @GeneratedValue(strategy = GenerationType.IDENTITY)
-   private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-   private String nome;
+  private String nome;
 
-   public void atualizarNome(CalibreUpdateDto dados) {
-      if (dados.nome() != null) {
-         this.nome = dados.nome().toUpperCase().trim();
-      }
-   }
+  public void atualizarNome(CalibreUpdateDto dados) {
+    if (dados.nome() != null) {
+      this.nome = dados.nome().toUpperCase().trim();
+    }
+  }
 
-   public Calibre(String nome){
-      this.nome = nome.trim().toUpperCase();
-   }
-
+  public Calibre(String nome) {
+    this.nome = nome.trim().toUpperCase();
+  }
 }

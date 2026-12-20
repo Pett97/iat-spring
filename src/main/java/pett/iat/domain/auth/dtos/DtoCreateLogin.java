@@ -4,18 +4,8 @@ import jakarta.validation.constraints.NotNull;
 import pett.iat.enums.UsuarioRole;
 
 public record DtoCreateLogin(
-
-            @NotNull String name,
-
-            @NotNull String login,
-
-            @NotNull String password,
-
-            @NotNull String checkPassword,
-            
-            @NotNull 
-            UsuarioRole role
-
-) {
-
-}
+    @NotNull String name,
+    @NotNull String login,
+    @NotNull String password,
+    @NotNull String checkPassword,
+    @NotNull UsuarioRole role) {}

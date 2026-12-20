@@ -27,27 +27,28 @@ import pett.iat.domain.produto.municao.Municao;
 @EqualsAndHashCode(of = "id")
 public class Lote {
 
-   @Id
-   @GeneratedValue(strategy = GenerationType.IDENTITY)
-   private Long id;
-   private String codigo;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-   @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "produto_id", nullable = false)
-   private Municao municao;
+  private String codigo;
 
-   @PrePersist
-   @PreUpdate
-   private void formatarDados() {
-      this.codigo = this.codigo != null ? this.codigo.toUpperCase().trim() : null;
-   }
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "produto_id", nullable = false)
+  private Municao municao;
 
-   public void atualizar(LoteUpdateDto dto, Municao municaoAtualizada) {
-      if (dto.codigo() != null) {
-         this.codigo = dto.codigo().toUpperCase().trim();
-      }
-      if (municaoAtualizada != null) {
-         this.municao = municaoAtualizada;
-      }
-   }
+  @PrePersist
+  @PreUpdate
+  private void formatarDados() {
+    this.codigo = this.codigo != null ? this.codigo.toUpperCase().trim() : null;
+  }
+
+  public void atualizar(LoteUpdateDto dto, Municao municaoAtualizada) {
+    if (dto.codigo() != null) {
+      this.codigo = dto.codigo().toUpperCase().trim();
+    }
+    if (municaoAtualizada != null) {
+      this.municao = municaoAtualizada;
+    }
+  }
 }

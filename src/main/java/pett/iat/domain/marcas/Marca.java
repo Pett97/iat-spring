@@ -19,19 +19,19 @@ import pett.iat.domain.marcas.dtos.MarcaUpdateDto;
 @EqualsAndHashCode(of = "id")
 public class Marca {
 
-   @Id
-   @GeneratedValue(strategy = GenerationType.IDENTITY)
-   private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-   private String nome;
+  private String nome;
 
-   public Marca(String nome){
-      this.nome = nome.toUpperCase();
-   }
+  public Marca(String nome) {
+    this.nome = nome.toUpperCase();
+  }
 
-   public void atualizarNome(MarcaUpdateDto dados) {
-      if (dados.nome() != null) {
-         this.nome = dados.nome().toUpperCase();
-      }
-   }
+  public void atualizarNome(MarcaUpdateDto dados) {
+    if (dados.nome() != null) {
+      this.nome = dados.nome().toUpperCase();
+    }
+  }
 }

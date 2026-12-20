@@ -15,50 +15,53 @@ import pett.iat.domain.produto.municao.validacoes.update.ValidarUpdateMunicao;
 @Service
 public class MunicaoService {
 
-    @Autowired
-    private MunicaoRepository produtoMunicaoRepository;
+  @Autowired private MunicaoRepository produtoMunicaoRepository;
 
-    @Autowired
-    private CalibreRespository calibreRespository;
+  @Autowired private CalibreRespository calibreRespository;
 
-    @Autowired
-    private List<ValidarCreateMunicao> validacoesCreateMunicao;
+  @Autowired private List<ValidarCreateMunicao> validacoesCreateMunicao;
 
-    @Autowired
-    private List<ValidarUpdateMunicao> validarUpdateMunicaos;
+  @Autowired private List<ValidarUpdateMunicao> validarUpdateMunicaos;
 
-    public List<MunicaoDetailDto> listarMunicoes() {
-        return this.produtoMunicaoRepository.findAll().stream().map(MunicaoDetailDto::new).toList();
-    }
+  public List<MunicaoDetailDto> listarMunicoes() {
+    return this.produtoMunicaoRepository.findAll().stream().map(MunicaoDetailDto::new).toList();
+  }
 
-    public MunicaoDetailDto cadastrar(MunicaoCreateDto dados) {
+  public MunicaoDetailDto cadastrar(MunicaoCreateDto dados) {
 
-        validacoesCreateMunicao.forEach(regras -> regras.validar(dados));
+    validacoesCreateMunicao.forEach(regras -> regras.validar(dados));
 
-        var calibre = this.buscarCalibrePorId(dados.calibreId());
-        var municao = new Municao(dados.nome(), dados.sku(), dados.preco(), dados.quantidade(), calibre);
+    var calibre = this.buscarCalibrePorId(dados.calibreId());
+    var municao =
+        new Municao(dados.nome(), dados.sku(), dados.preco(), dados.quantidade(), calibre);
 
-        produtoMunicaoRepository.save(municao);
+    produtoMunicaoRepository.save(municao);
 
-        return new MunicaoDetailDto(municao);
-    }
+    return new MunicaoDetailDto(municao);
+  }
 
-    public MunicaoDetailDto update(MunicaoUpdateDto dados) {
+  public MunicaoDetailDto update(MunicaoUpdateDto dados) {
 
-        validarUpdateMunicaos.forEach(regras -> regras.validar(dados));
+    validarUpdateMunicaos.forEach(regras -> regras.validar(dados));
 
-        var municao = produtoMunicaoRepository.findById(dados.id())
-                .orElseThrow(() -> new ValidacaoExecption("Produto Municao não encontrada com o ID: " + dados.id()));
+    var municao =
+        produtoMunicaoRepository
+            .findById(dados.id())
+            .orElseThrow(
+                () ->
+                    new ValidacaoExecption(
+                        "Produto Municao não encontrada com o ID: " + dados.id()));
 
-        var calibre = buscarCalibrePorId(dados.calibreId());
+    var calibre = buscarCalibrePorId(dados.calibreId());
 
-        municao.atualizar(dados, calibre);
+    municao.atualizar(dados, calibre);
 
-        return new MunicaoDetailDto(municao);
-    }
+    return new MunicaoDetailDto(municao);
+  }
 
-    private Calibre buscarCalibrePorId(Long id) {
-        return calibreRespository.findById(id)
-                .orElseThrow(() -> new ValidacaoExecption("Calibre não encontrado com ID: " + id));
-    }
+  private Calibre buscarCalibrePorId(Long id) {
+    return calibreRespository
+        .findById(id)
+        .orElseThrow(() -> new ValidacaoExecption("Calibre não encontrado com ID: " + id));
+  }
 }

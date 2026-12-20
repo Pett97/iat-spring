@@ -4,5 +4,5 @@ import pett.iat.domain.calibre.dtos.CalibreCreateDto;
 
 public interface ValidacaoCriarCalibre {
 
-   public void validar(CalibreCreateDto dados);
+  public void validar(CalibreCreateDto dados);
 }
