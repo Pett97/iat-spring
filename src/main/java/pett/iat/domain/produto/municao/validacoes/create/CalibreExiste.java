@@ -9,18 +9,19 @@ import pett.iat.domain.produto.municao.dtos.MunicaoCreateDto;
 @Component
 public class CalibreExiste implements ValidarCreateMunicao {
 
-   @Autowired
-   private CalibreRespository calibreRespository;
+  @Autowired private CalibreRespository calibreRespository;
 
-   public void validar(MunicaoCreateDto dados) {
-      if (dados.calibreId() == null) {
-         throw new ValidacaoExecption("Para cadastrar um produto munição é necessario informar o calibre");
-      }
+  public void validar(MunicaoCreateDto dados) {
+    if (dados.calibreId() == null) {
+      throw new ValidacaoExecption(
+          "Para cadastrar um produto munição é necessario informar o calibre");
+    }
 
-      var calibre = calibreRespository.findById(dados.calibreId());
+    var calibre = calibreRespository.findById(dados.calibreId());
 
-      if(calibre == null){
-         throw new ValidacaoExecption("Nao foi encontrado nenhum calibre com esse id: "+dados.calibreId());
-      }
-   }
+    if (calibre == null) {
+      throw new ValidacaoExecption(
+          "Nao foi encontrado nenhum calibre com esse id: " + dados.calibreId());
+    }
+  }
 }

@@ -9,13 +9,12 @@ import pett.iat.domain.marcas.dtos.MarcaCreateDto;
 @Component
 public class ValidarSeMarcaJaExiste implements ValidacaoMarcaCreate {
 
-   @Autowired
-   private MarcasARepository marcasARepository;
+  @Autowired private MarcasARepository marcasARepository;
 
-   public void validar(MarcaCreateDto marca) {
-      var check = marcasARepository.existsByNome(marca.nome().toUpperCase());
-      if (check) {
-         throw new ValidacaoExecption("Essa Marca Ja Existe");
-      }
-   }
+  public void validar(MarcaCreateDto marca) {
+    var check = marcasARepository.existsByNome(marca.nome().toUpperCase());
+    if (check) {
+      throw new ValidacaoExecption("Essa Marca Ja Existe");
+    }
+  }
 }

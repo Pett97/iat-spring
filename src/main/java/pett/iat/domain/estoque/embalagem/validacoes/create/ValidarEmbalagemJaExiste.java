@@ -2,28 +2,27 @@ package pett.iat.domain.estoque.embalagem.validacoes.create;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
 import pett.iat.domain.ValidacaoExecption;
-import pett.iat.domain.estoque.embalagem.Embalagem;
 import pett.iat.domain.estoque.embalagem.EmbalagemRepository;
 import pett.iat.domain.estoque.embalagem.dto.EmbalagemCreateDto;
 
 @Component
 public class ValidarEmbalagemJaExiste implements ValidarCriarEmbalagem {
 
-   @Autowired
-   private EmbalagemRepository embalagemRepository;
+  @Autowired private EmbalagemRepository embalagemRepository;
 
-   public void validar(EmbalagemCreateDto dados) {
-      if (dados.codigo() == null) {
-         throw new ValidacaoExecption("Nenhum codigo de embalagem foi informado");
-      }
+  public void validar(EmbalagemCreateDto dados) {
+    if (dados.codigo() == null) {
+      throw new ValidacaoExecption("Nenhum codigo de embalagem foi informado");
+    }
 
-      String codigoInformado = dados.codigo().toUpperCase().trim();
+    String codigoInformado = dados.codigo().toUpperCase().trim();
 
-      if (embalagemRepository.findByCodigo(codigoInformado).isPresent()) {
-         throw new ValidacaoExecption(
-               "Esse codigo :" + codigoInformado + " ja está cadastrado no sistema, por favor verifique");
-      }
-   }
+    if (embalagemRepository.findByCodigo(codigoInformado).isPresent()) {
+      throw new ValidacaoExecption(
+          "Esse codigo :"
+              + codigoInformado
+              + " ja está cadastrado no sistema, por favor verifique");
+    }
+  }
 }

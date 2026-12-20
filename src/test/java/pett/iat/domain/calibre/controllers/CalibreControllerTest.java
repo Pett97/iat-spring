@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.json.AutoConfigureJsonTesters;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -17,9 +16,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-
-import pett.iat.domain.BaseTest;
 import pett.iat.IatApplication;
+import pett.iat.domain.BaseTest;
 import pett.iat.domain.calibre.Calibre;
 import pett.iat.domain.calibre.CalibreRespository;
 
@@ -30,125 +28,124 @@ import pett.iat.domain.calibre.CalibreRespository;
 @WithMockUser
 public class CalibreControllerTest extends BaseTest {
 
-   @Autowired
-   private MockMvc mockMvc;
+  @Autowired private MockMvc mockMvc;
 
-   @Autowired
-   private CalibreRespository calibreRespository;
-   
-   @Test
-   @DisplayName("Deve ser possivel listar todos os calibres")
-   void deveListarCalibres() throws Exception {
+  @Autowired private CalibreRespository calibreRespository;
 
-      calibreRespository.save(new Calibre("9mm"));
-      calibreRespository.save(new Calibre(".40"));
+  @Test
+  @DisplayName("Deve ser possivel listar todos os calibres")
+  void deveListarCalibres() throws Exception {
 
-      mockMvc.perform(get("/calibres"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$").isArray())
-            .andExpect(jsonPath("$.length()").value(2));
-   }
+    calibreRespository.save(new Calibre("9mm"));
+    calibreRespository.save(new Calibre(".40"));
 
-   @Test
-   @DisplayName("Deve retornar calibre por id")
-   void deveRetornarCalibrePorId() throws Exception {
+    mockMvc
+        .perform(get("/calibres"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$").isArray())
+        .andExpect(jsonPath("$.length()").value(2));
+  }
 
-      var calibre = calibreRespository.save(new Calibre("12"));
+  @Test
+  @DisplayName("Deve retornar calibre por id")
+  void deveRetornarCalibrePorId() throws Exception {
 
-      mockMvc.perform(get("/calibres/" + calibre.getId()))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.id").value(calibre.getId()))
-            .andExpect(jsonPath("$.nome").value("12"));
-   }
+    var calibre = calibreRespository.save(new Calibre("12"));
 
-   @Test
-   @DisplayName("Deve criar um calibre")
-   void deveCriarCalibre() throws Exception {
+    mockMvc
+        .perform(get("/calibres/" + calibre.getId()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.id").value(calibre.getId()))
+        .andExpect(jsonPath("$.nome").value("12"));
+  }
 
-      String json = """
+  @Test
+  @DisplayName("Deve criar um calibre")
+  void deveCriarCalibre() throws Exception {
+
+    String json =
+        """
                {
                   "nome": "5.56"
                }
             """;
 
-      mockMvc.perform(post("/calibres")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(json))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.nome").value("5.56"));
-   }
+    mockMvc
+        .perform(post("/calibres").contentType(MediaType.APPLICATION_JSON).content(json))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.nome").value("5.56"));
+  }
 
-   @Test
-   @DisplayName("Deve atualizar um calibre")
-   void deveAtualizarCalibre() throws Exception {
+  @Test
+  @DisplayName("Deve atualizar um calibre")
+  void deveAtualizarCalibre() throws Exception {
 
-      var calibre = calibreRespository.save(new Calibre("Antigo"));
+    var calibre = calibreRespository.save(new Calibre("Antigo"));
 
-      String json = """
+    String json =
+        """
                {
                   "id": %d,
                   "nome": "Novo"
                }
-            """.formatted(calibre.getId());
+            """
+            .formatted(calibre.getId());
 
-      mockMvc.perform(put("/calibres")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(json))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.nome").value("NOVO"));
-   }
+    mockMvc
+        .perform(put("/calibres").contentType(MediaType.APPLICATION_JSON).content(json))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.nome").value("NOVO"));
+  }
 
-   @Test
-   @DisplayName("Deve deletar um calibre")
-   void deveDeletarCalibre() throws Exception {
+  @Test
+  @DisplayName("Deve deletar um calibre")
+  void deveDeletarCalibre() throws Exception {
 
-      var calibre = calibreRespository.save(new Calibre("Delete"));
+    var calibre = calibreRespository.save(new Calibre("Delete"));
 
-      mockMvc.perform(delete("/calibres/" + calibre.getId()))
-            .andExpect(status().isNoContent());
-   }
+    mockMvc.perform(delete("/calibres/" + calibre.getId())).andExpect(status().isNoContent());
+  }
 
-   @Test
-   @DisplayName("Não devo conseguir cadastrar um calibre que ja existe")
-   void naoDeveCadastrarUmCalibreQueJaExiste() throws Exception {
+  @Test
+  @DisplayName("Não devo conseguir cadastrar um calibre que ja existe")
+  void naoDeveCadastrarUmCalibreQueJaExiste() throws Exception {
 
-      String json = """
+    String json =
+        """
                {
                   "nome": "5.56"
                }
             """;
 
-      // Primeiro cadastro (OK)
-      mockMvc.perform(post("/calibres")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(json))
-            .andExpect(status().isOk());
+    // Primeiro cadastro (OK)
+    mockMvc
+        .perform(post("/calibres").contentType(MediaType.APPLICATION_JSON).content(json))
+        .andExpect(status().isOk());
 
-      // Segundo cadastro (DEVE FALHAR)
-      mockMvc.perform(post("/calibres")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(json))
-            .andExpect(status().isBadRequest());
-   }
+    // Segundo cadastro (DEVE FALHAR)
+    mockMvc
+        .perform(post("/calibres").contentType(MediaType.APPLICATION_JSON).content(json))
+        .andExpect(status().isBadRequest());
+  }
 
-   @Test
-   @DisplayName("Não deve atualizar calibre para um nome já existente")
-   void naoDeveAtualizarCalibreParaUmExistente() throws Exception {
+  @Test
+  @DisplayName("Não deve atualizar calibre para um nome já existente")
+  void naoDeveAtualizarCalibreParaUmExistente() throws Exception {
 
-      var calibre1 = calibreRespository.save(new Calibre("9mm"));
-      var calibre2 = calibreRespository.save(new Calibre(".40"));
+    var calibre1 = calibreRespository.save(new Calibre("9mm"));
+    var calibre2 = calibreRespository.save(new Calibre(".40"));
 
-      String json = """
+    String json =
+        """
                {
                   "id": %d,
                   "nome": "9mm"
                }
-            """.formatted(calibre2.getId());
+            """
+            .formatted(calibre2.getId());
 
-      mockMvc.perform(put("/calibres")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(json))
-            .andExpect(status().isBadRequest());
-   }
-
+    mockMvc
+        .perform(put("/calibres").contentType(MediaType.APPLICATION_JSON).content(json))
+        .andExpect(status().isBadRequest());
+  }
 }
