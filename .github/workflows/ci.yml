@@ -52,6 +52,9 @@ jobs:
   secrets:
     name: Segredos no repo
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull_request: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,12 +62,20 @@ jobs:
 
       - name: Gitleaks
         uses: gitleaks/gitleaks-action@v2
-
+        env: 
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   vulns:
     name: Vulnerabilidades (Dependências)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
 
       - name: Trivy FS
         uses: aquasecurity/trivy-action@master
