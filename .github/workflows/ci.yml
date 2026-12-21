@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -13,9 +14,27 @@ permissions:
   contents: read
 
 jobs:
-  tests-and-lint:
-    name: Testes e Lint
+  lint:
+    name: Lint (Spotless)
     runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Verificar formatação
+        run: ./mvnw -B spotless:check
+
+  tests:
+    name: Testes
+    runs-on: ubuntu-latest
+
     services:
       mysql:
         image: mysql:8.4
@@ -29,6 +48,7 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=5
+
     steps:
       - uses: actions/checkout@v4
 
@@ -39,22 +59,28 @@ jobs:
           java-version: "21"
           cache: maven
 
-      - name: Rodar lint (Spotless)
-        run: ./mvnw spotless:check
-
       - name: Rodar testes
         env:
+          SPRING_PROFILES_ACTIVE: test
+
           SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/iat_test
           SPRING_DATASOURCE_USERNAME: root
           SPRING_DATASOURCE_PASSWORD: root
-        run: ./mvnw test
+
+          SPRING_FLYWAY_ENABLED: "true"
+          SPRING_FLYWAY_LOCATIONS: classpath:db/migration
+
+          SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+
+        run: ./mvnw -B test
 
   secrets:
-    name: Segredos no repo
+    name: Segredos no repositório
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: read
+
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,6 +94,7 @@ jobs:
   vulns:
     name: Vulnerabilidades (Dependências)
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
