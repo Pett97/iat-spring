@@ -62,7 +62,7 @@ jobs:
     env:
       SPRING_PROFILES_ACTIVE: test
 
-      SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/iat_test
+      SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/iat_test?tinyInt1isBit=false
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
 
