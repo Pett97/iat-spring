@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import java.sql.Types;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -18,6 +19,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
 import pett.iat.domain.aluno.dto.AlunoCreateDto;
 import pett.iat.domain.aluno.dto.AlunoUpdateDto;
 import pett.iat.enums.Estado;
@@ -77,6 +79,8 @@ public class Aluno {
 
   private String logradouro;
 
+  @JdbcTypeCode(Types.TINYINT)
+  @Column(name = "deletado")
   private boolean deletado;
 
   @Column(name = "deletado_at")
