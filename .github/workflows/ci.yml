@@ -13,11 +13,17 @@ permissions:
   contents: read
 
 jobs:
-  tests-and-lint:
-    name: Testes e Lint
+
+  # ==========================================
+  # LINT
+  # ==========================================
+  lint:
+    name: Lint (Spotless)
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Configurar Java
         uses: actions/setup-java@v4
@@ -26,28 +32,204 @@ jobs:
           java-version: "21"
           cache: maven
 
-      - name: Rodar lint (Spotless)
-        run: ./mvnw spotless:check
+      - name: Verificar formatacao
+        run: ./mvnw -B spotless:check
 
-      - name: Rodar testes
-        run: ./mvnw test
-
-  secrets:
-    name: Segredos no repo
+  # ==========================================
+  # TESTES + MYSQL + FLYWAY
+  # ==========================================
+  tests:
+    name: Testes
     runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: iat_test
+
+        ports:
+          - 3306:3306
+
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      SPRING_PROFILES_ACTIVE: test
+
+      SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/iat_test?tinyInt1isBit=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+
+      SPRING_FLYWAY_ENABLED: "true"
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration
+      SPRING_FLYWAY_BASELINE_ON_MIGRATE: "false"
+
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+
+      LOGGING_LEVEL_ORG_FLYWAYDB: DEBUG
+
+      MYSQL_PWD: root
+
     steps:
-      - uses: actions/checkout@v4
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # ======================================
+      # VERIFICAR CONEXAO MYSQL
+      # ======================================
+      - name: Verificar conexao com MySQL
+        run: |
+          echo "===== MYSQL ====="
+
+          mysql \
+            -h 127.0.0.1 \
+            -u root \
+            -e "SELECT VERSION();"
+
+          echo "===== BANCO ====="
+
+          mysql \
+            -h 127.0.0.1 \
+            -u root \
+            -e "SHOW DATABASES;"
+
+      # ======================================
+      # VERIFICAR MIGRATIONS
+      # ======================================
+      - name: Verificar arquivos Flyway
+        run: |
+          echo "===== DIRETORIO DE MIGRATIONS ====="
+
+          if [ ! -d src/main/resources/db/migration ]; then
+            echo "ERRO: Diretorio de migrations nao encontrado!"
+            exit 1
+          fi
+
+          echo "===== ARQUIVOS SQL ====="
+
+          find src/main/resources/db/migration \
+            -type f \
+            -name "*.sql" \
+            | sort
+
+          echo "===== PROCURAR TABELA ALUNOS ====="
+
+          grep -Rni \
+            -E "CREATE[[:space:]]+TABLE.*alunos" \
+            src/main/resources/db/migration || true
+
+      # ======================================
+      # EXECUTAR TESTES
+      # ======================================
+      - name: Executar testes e migrations
+        run: ./mvnw -B test
+
+      # ======================================
+      # DIAGNOSTICO DO BANCO
+      # ======================================
+      - name: Diagnosticar banco e Flyway
+        if: always()
+        run: |
+          echo "===== TABELAS EXISTENTES ====="
+
+          mysql \
+            -h 127.0.0.1 \
+            -u root \
+            iat_test \
+            -e "SHOW TABLES;"
+
+          echo "===== TABELA ALUNOS ====="
+
+          mysql \
+            -h 127.0.0.1 \
+            -u root \
+            iat_test \
+            -e "SHOW TABLES LIKE 'alunos';"
+
+          echo "===== HISTORICO FLYWAY ====="
+
+          if mysql \
+            -h 127.0.0.1 \
+            -u root \
+            iat_test \
+            -Nse "SHOW TABLES LIKE 'flyway_schema_history'" \
+            | grep -q flyway_schema_history; then
+
+            mysql \
+              -h 127.0.0.1 \
+              -u root \
+              iat_test \
+              -e "
+                SELECT
+                  installed_rank,
+                  version,
+                  description,
+                  script,
+                  success
+                FROM flyway_schema_history
+                ORDER BY installed_rank;
+              "
+
+          else
+            echo "ERRO: flyway_schema_history nao existe!"
+          fi
+
+  # ==========================================
+  # SEGURANCA - GITLEAKS
+  # ==========================================
+  secrets:
+    name: Segredos no repositorio
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Gitleaks
         uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # ==========================================
+  # SEGURANCA - TRIVY
+  # ==========================================
   vulns:
-    name: Vulnerabilidades (Dependências)
+    name: Vulnerabilidades (Dependencias)
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Pre-aquecer cache Maven
+        run: ./mvnw -B -q dependency:go-offline || true
 
       - name: Trivy FS
         uses: aquasecurity/trivy-action@master

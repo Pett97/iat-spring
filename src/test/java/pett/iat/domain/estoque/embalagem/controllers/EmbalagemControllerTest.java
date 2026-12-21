@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -16,9 +15,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.json.AutoConfigureJsonTesters;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.json.JacksonTester;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -36,9 +35,10 @@ import pett.iat.domain.estoque.lote.LoteRepository;
 import pett.iat.domain.produto.municao.Municao;
 import pett.iat.domain.produto.municao.MunicaoRepository;
 import pett.iat.enums.StatusMunicao;
+import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest(classes = IatApplication.class)
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 @AutoConfigureJsonTesters
 @ActiveProfiles("test")
 public class EmbalagemControllerTest extends BaseTest {
@@ -94,10 +94,8 @@ public class EmbalagemControllerTest extends BaseTest {
             .getResponse();
 
     var json = response.getContentAsString();
-    var embalagemResponse =
-        new ObjectMapper()
-            .registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule())
-            .readValue(json, EmbalagemDetailDto.class);
+
+    var embalagemResponse = JsonMapper.builder().build().readValue(json, EmbalagemDetailDto.class);
 
     assertThat(embalagemResponse.codigo()).isEqualTo("PETT");
   }

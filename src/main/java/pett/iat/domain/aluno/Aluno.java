@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import java.sql.Types;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -18,6 +19,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import pett.iat.domain.aluno.dto.AlunoCreateDto;
 import pett.iat.domain.aluno.dto.AlunoUpdateDto;
 import pett.iat.enums.Estado;
@@ -47,24 +50,28 @@ public class Aluno {
   @Column(name = "telefone_principal")
   private String telefonePrincipal;
 
+  @JdbcTypeCode(SqlTypes.TINYINT)
   @Column(name = "telefone_principal_whatsapp")
   private boolean telefonePrincipalTemWhatsapp;
 
   @Column(name = "telefone_secundario")
   private String telefoneSecundario;
 
+  @JdbcTypeCode(SqlTypes.TINYINT)
   @Column(name = "telefone_secundario_whatsapp")
   private boolean telefoneSecundarioTemWhatsapp;
 
   @Column(name = "email_principal")
   private String emailPrincipal;
 
+  @JdbcTypeCode(SqlTypes.TINYINT)
   @Column(name = "email_principal_validado")
   private boolean emailPrincipalValidado;
 
   @Column(name = "email_secundario")
   private String emailSecundario;
 
+  @JdbcTypeCode(SqlTypes.TINYINT)
   @Column(name = "email_secundario_validado")
   private boolean emailSecundarioValidado;
 
@@ -77,6 +84,8 @@ public class Aluno {
 
   private String logradouro;
 
+  @JdbcTypeCode(Types.TINYINT)
+  @Column(name = "deletado")
   private boolean deletado;
 
   @Column(name = "deletado_at")
