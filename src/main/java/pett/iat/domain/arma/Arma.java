@@ -18,6 +18,8 @@ import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import pett.iat.domain.arma.dtos.ArmaCreateDto;
 import pett.iat.domain.arma.dtos.ArmaUpdateDto;
 import pett.iat.domain.calibre.Calibre;
@@ -78,6 +80,7 @@ public class Arma {
   @Column(name = "sentido_raia_arma")
   private SentidoRaiasArma sentidoRaiasArma;
 
+  @JdbcTypeCode(SqlTypes.TINYINT)
   @Column(name = "vencimento_indeterminado")
   // indeterminado 1 armas de militar
   private Boolean vencimentoIndeterminado;
@@ -85,6 +88,8 @@ public class Arma {
   @Column(name = "data_vencimento_craf")
   private Date dataVencimentoCraf;
 
+  @JdbcTypeCode(SqlTypes.TINYINT)
+  @Column(name = "deletada")
   private Boolean deletada;
 
   @Column(name = "delete_at")
