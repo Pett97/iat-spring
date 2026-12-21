@@ -56,11 +56,11 @@ public class Arma {
   private String modelo;
 
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "calibre.id", nullable = false)
+  @JoinColumn(name = "calibre_id", nullable = false)
   private Calibre calibre;
 
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "marca.id", nullable = false)
+  @JoinColumn(name = "marca_id", nullable = false)
   private Marca marca;
 
   @Enumerated(EnumType.STRING)
