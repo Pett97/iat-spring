@@ -8,6 +8,7 @@ import org.springframework.test.context.ActiveProfiles;
 import pett.iat.domain.aluno.AlunoRepository;
 import pett.iat.domain.arma.ArmaRepository;
 import pett.iat.domain.calibre.CalibreRespository;
+import pett.iat.domain.curso.CursoRepository;
 import pett.iat.domain.estoque.embalagem.EmbalagemRepository;
 import pett.iat.domain.estoque.lote.LoteRepository;
 import pett.iat.domain.marcas.MarcasARepository;
@@ -32,6 +33,8 @@ public abstract class BaseTest {
 
   @Autowired protected AlunoRepository alunoRepository;
 
+  @Autowired protected  CursoRepository cursoRepository;
+
   @BeforeEach
   void limparBanco() {
     embalagemRepository.deleteAllInBatch();
@@ -41,5 +44,6 @@ public abstract class BaseTest {
     calibreRepository.deleteAllInBatch();
     marcasRepository.deleteAllInBatch();
     alunoRepository.deleteAllInBatch();
+    cursoRepository.deleteAllInBatch();
   }
 }
