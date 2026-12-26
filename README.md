@@ -83,5 +83,9 @@ Estou constantemente aprimorando minhas habilidades em desenvolvimento backend e
 
 * **GitHub:** [@Pett97](https://github.com/Pett97?utm_source=gemini)
 
+## DEV
+
+.\mvnw.cmd test "-Dtest=<ClaseQueDesejaTestar>"
+
 
 *Desenvolvido por Pett97 para fins de aprendizado e evolução contínua em Java.*

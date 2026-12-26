@@ -12,7 +12,6 @@ import pett.iat.domain.calibre.validacoes.update.ValidacaoesAtualizarCalibre;
 
 @Component
 public class CalibreService {
-  ;
 
   @Autowired private CalibreRespository calibreRespository;
 
